@@ -624,6 +624,9 @@
   }
   [data-theme="dark"] .status-pill.locked { border-color: rgba(255, 93, 108, .35); }
   .status-pill.locked .status-dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  /* 密码框中文输入支持：Chromium 会禁用 type=password 的输入法，改用 text + 掩码 */
+  .pw-masked { -webkit-text-security: disc; }
+  .pw-masked.pw-reveal { -webkit-text-security: none; }
 </style>
 </head>
 <body>
@@ -703,18 +706,18 @@
         <div class="card">
           <div class="field">
             <label>旧密码</label>
-            <input class="input" type="password" id="pwOld" placeholder="请输入当前密码" autocomplete="off">
+            <input class="input pw-masked" type="text" id="pwOld" placeholder="请输入当前密码" autocomplete="off">
           </div>
           <div class="field">
             <label>新密码</label>
-            <input class="input" type="password" id="pwNew" placeholder="6 位以上，建议包含大小写字母与数字" autocomplete="off">
+            <input class="input pw-masked" type="text" id="pwNew" placeholder="6 位以上，建议包含大小写字母与数字" autocomplete="off">
             <div class="strength" data-level="0" id="pwStrength"><i></i><i></i><i></i><i></i></div>
             <div class="strength-label" id="pwStrengthLabel">请输入新密码</div>
             <div style="font-size:11.5px;color:var(--text-faint);margin-top:6px;line-height:1.5">推荐：≥12 位「大小写字母 + 数字 + 符号」，或 ≥8 个汉字（如「鲸鱼钢笔地铁雪松」）</div>
           </div>
           <div class="field">
             <label>确认新密码</label>
-            <input class="input" type="password" id="pwConfirm" placeholder="再次输入新密码" autocomplete="off">
+            <input class="input pw-masked" type="text" id="pwConfirm" placeholder="再次输入新密码" autocomplete="off">
             <div class="field-err" id="pwErr"></div>
           </div>
           <button class="btn btn-primary" id="btnChangePw">修改密码</button>
@@ -859,14 +862,14 @@
     <div class="modal-msg" style="margin-bottom:16px">欢迎使用 DH-BOX。请先设置一个主密码，用于锁定与解锁保险库。<br>请务必牢记，密码一旦遗忘将无法恢复数据。</div>
     <div class="field">
       <label>主密码</label>
-      <input class="input" type="password" id="setupPass" placeholder="6 位以上，建议包含大小写字母与数字" autocomplete="off">
+      <input class="input pw-masked" type="text" id="setupPass" placeholder="6 位以上，建议包含大小写字母与数字" autocomplete="off">
       <div class="strength" data-level="0" id="setupStrength"><i></i><i></i><i></i><i></i></div>
       <div class="strength-label" id="setupStrengthLabel">请输入主密码</div>
       <div style="font-size:11.5px;color:var(--text-faint);margin-top:6px;line-height:1.5">推荐：≥12 位「大小写字母 + 数字 + 符号」，或 ≥8 个汉字（如「鲸鱼钢笔地铁雪松」）</div>
     </div>
     <div class="field">
       <label>确认主密码</label>
-      <input class="input" type="password" id="setupPassConfirm" placeholder="再次输入主密码" autocomplete="off">
+      <input class="input pw-masked" type="text" id="setupPassConfirm" placeholder="再次输入主密码" autocomplete="off">
       <div class="field-err" id="setupErr"></div>
     </div>
     <div class="modal-actions">
@@ -893,7 +896,7 @@
     <div class="lock-logo">🔒</div>
     <div class="lock-title">保险库已锁定</div>
     <div class="lock-desc">输入主密码以解锁 DH-BOX</div>
-    <input class="input" type="password" id="unlockPass" placeholder="主密码" autocomplete="off">
+    <input class="input pw-masked" type="text" id="unlockPass" placeholder="主密码" autocomplete="off">
     <div class="field-err" id="unlockErr" style="text-align:left"></div>
     <button class="btn btn-primary" id="btnUnlock" style="width:100%;justify-content:center">解锁</button>
   </div>
@@ -2356,6 +2359,11 @@ async function bootApp() {
   showLockOverlay();
 }
 
+/* 中文输入法支持：组字期间临时显示明文，结束后恢复掩码（type=password 会被浏览器禁用 IME） */
+document.querySelectorAll("input.pw-masked").forEach((el) => {
+  el.addEventListener("compositionstart", () => el.classList.add("pw-reveal"));
+  el.addEventListener("compositionend", () => el.classList.remove("pw-reveal"));
+});
 bootApp();
 </script>
 </body>
